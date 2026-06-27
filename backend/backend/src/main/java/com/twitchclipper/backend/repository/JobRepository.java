@@ -1,0 +1,12 @@
+package com.twitchclipper.backend.repository;
+
+import com.twitchclipper.backend.model.Job;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+
+@Repository
+public interface JobRepository extends JpaRepository<Job, Long> {
+    List<Job> findByStatus(String status);
+    List<Job> findByVodId(String vodId);
+}
