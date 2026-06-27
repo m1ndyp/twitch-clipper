@@ -10,7 +10,7 @@ import lombok.Data;
 public class Clip {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
     private Long jobId;
     private Long spikeId;
