@@ -46,7 +46,7 @@ public class JobService {
         job.setStatus("Ready");
         job.setUpdatedAt(LocalDateTime.now());
         jobRepository.save(job);
-        
+
         return spikes;
     }
 
