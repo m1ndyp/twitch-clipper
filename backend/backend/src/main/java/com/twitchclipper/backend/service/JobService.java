@@ -7,7 +7,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import com.twitchclipper.backend.model.Spike;
 
-import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -70,6 +69,9 @@ public class JobService {
     }
     private void downloadChat(String vodId, String outputPath, Long jobId) {
         try {
+
+            Job job = getJob(jobId);
+
             ProcessBuilder pb = new ProcessBuilder(
                     "TwitchDownloaderCLI",
                     "chatdownload",
@@ -82,6 +84,7 @@ public class JobService {
             InputStreamReader inputReader = new InputStreamReader(process.getInputStream());
             StringBuilder currentLine = new StringBuilder();
             int ch;
+            int lastSavedPercent = -1;
 
             while ((ch = inputReader.read()) != -1) {
                 char c = (char) ch;
@@ -96,9 +99,9 @@ public class JobService {
                             if (!digits.isEmpty()) {
                                 int percent = Integer.parseInt(digits);
                                 if (percent <= 100) {
-                                    Job job = getJob(jobId);
                                     job.setProgressPercent(percent);
                                     jobRepository.save(job);
+                                    lastSavedPercent = percent;
                                 }
                             }
                         }
