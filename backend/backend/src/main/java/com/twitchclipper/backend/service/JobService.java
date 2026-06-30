@@ -3,6 +3,7 @@ package com.twitchclipper.backend.service;
 import com.twitchclipper.backend.model.Job;
 import com.twitchclipper.backend.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import com.twitchclipper.backend.model.Spike;
 
@@ -48,6 +49,40 @@ public class JobService {
         jobRepository.save(job);
 
         return spikes;
+    }
+
+    @Async
+    public void processJobAsync(Long jobId, String vodId, String chatFilePath, Integer sensitivity, List<String> keywords){
+        try {
+            Job job = getJob(jobId);
+            job.setStatus("Downloading");
+            job.setUpdatedAt(LocalDateTime.now());
+            jobRepository.save(job);
+            downloadChat(vodId, chatFilePath);
+            runAnalysis(jobId, chatFilePath, sensitivity, keywords);
+        } catch (Exception e) {
+            Job job = getJob(jobId);
+            job.setStatus("Failed");
+            job.setUpdatedAt(LocalDateTime.now());
+        }
+    }
+    private void downloadChat(String vodId, String outputPath) {
+        try {
+            ProcessBuilder pb = new ProcessBuilder(
+                    "TwitchDownloaderCLI",
+                    "chatdownload",
+                    "--id", vodId,
+                    "--output", outputPath
+            );
+            pb.redirectErrorStream(true);
+            Process process = pb.start();
+            int exitCode = process.waitFor();
+            if (exitCode != 0) {
+                throw new RuntimeException("TwitchDownloaderCLI failed with exit code: " + exitCode);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to download chat: " + e.getMessage());
+        }
     }
 
 

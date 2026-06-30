@@ -23,26 +23,6 @@ public class JobController {
     @Autowired
     private SpikeRepository spikeRepository;
 
-    private void downloadChat(String vodId, String outputPath, Long jobId){
-        try{
-            ProcessBuilder pb = new ProcessBuilder(
-                    "TwitchDownloaderCLI",
-                    "chatdownload",
-                    "--id", vodId,
-                    "--output", outputPath
-            );
-            pb.redirectErrorStream(true);
-            Process process = pb.start();
-            int exitCode = process.waitFor();
-            if(exitCode != 0) {
-                throw new RuntimeException("TwitchDownloaderCLI failed with exit code " + exitCode);
-            }
-        } catch(Exception e){
-            throw new RuntimeException("Failed to download chat: " + e.getMessage());
-
-        }
-    }
-
     @GetMapping("/{id}")
     public Map<String, Object> getJob(@PathVariable Long id) {
         Job job = jobService.getJob(id);
@@ -54,24 +34,26 @@ public class JobController {
     }
 
     @PostMapping("/analyse")
-    public Map<String, Object> analyse(@RequestBody AnalyseRequest request){
+    public Map<String, Object> analyse(@RequestBody AnalyseRequest request) {
+
         String vodUrl = request.getVodUrl();
         String vodId = vodUrl.replaceAll(".*/(\\d+).*", "$1");
 
-        Job job = jobService.createJob(vodUrl, vodId, request.getSensitivity(), request.getKeywords());
+        Job job = jobService.createJob(
+                vodUrl, vodId,
+                request.getSensitivity(),
+                request.getKeywords());
 
         String chatFilePath = "C:/Users/Egor/Desktop/" + vodId + "_chat.json";
-        downloadChat(vodId, chatFilePath, job.getId());
 
-        List<Spike> spikes = jobService.runAnalysis(
-                job.getId(), chatFilePath,
-                request.getSensitivity(), request.getKeywords());
+        jobService.processJobAsync(
+                job.getId(), vodId, chatFilePath,
+                request.getSensitivity(),
+                request.getKeywords());
 
         return Map.of(
-                "jobId", +job.getId(),
-                "status", "Ready",
-                "spikesFound", spikes.size(),
-                "spikes", spikes
+                "jobId", job.getId(),
+                "status", "PENDING"
         );
     }
 }
