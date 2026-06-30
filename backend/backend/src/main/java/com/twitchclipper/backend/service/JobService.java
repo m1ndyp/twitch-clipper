@@ -7,6 +7,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import com.twitchclipper.backend.model.Spike;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -58,7 +60,7 @@ public class JobService {
             job.setStatus("Downloading");
             job.setUpdatedAt(LocalDateTime.now());
             jobRepository.save(job);
-            downloadChat(vodId, chatFilePath);
+            downloadChat(vodId, chatFilePath, jobId);
             runAnalysis(jobId, chatFilePath, sensitivity, keywords);
         } catch (Exception e) {
             Job job = getJob(jobId);
@@ -66,7 +68,7 @@ public class JobService {
             job.setUpdatedAt(LocalDateTime.now());
         }
     }
-    private void downloadChat(String vodId, String outputPath) {
+    private void downloadChat(String vodId, String outputPath, Long jobId) {
         try {
             ProcessBuilder pb = new ProcessBuilder(
                     "TwitchDownloaderCLI",
@@ -76,10 +78,38 @@ public class JobService {
             );
             pb.redirectErrorStream(true);
             Process process = pb.start();
-            int exitCode = process.waitFor();
-            if (exitCode != 0) {
-                throw new RuntimeException("TwitchDownloaderCLI failed with exit code: " + exitCode);
+
+            InputStreamReader inputReader = new InputStreamReader(process.getInputStream());
+            StringBuilder currentLine = new StringBuilder();
+            int ch;
+
+            while ((ch = inputReader.read()) != -1) {
+                char c = (char) ch;
+
+                if (c == '\r' || c == '\n') {
+                    String line = currentLine.toString();
+                    if (!line.isBlank()) {
+                        System.out.println("[TwitchDownloaderCLI] " + line);
+
+                        if (line.contains("Downloading") && line.contains("%")) {
+                            String digits = line.replaceAll("[^0-9]", "");
+                            if (!digits.isEmpty()) {
+                                int percent = Integer.parseInt(digits);
+                                if (percent <= 100) {
+                                    Job job = getJob(jobId);
+                                    job.setProgressPercent(percent);
+                                    jobRepository.save(job);
+                                }
+                            }
+                        }
+                    }
+                    currentLine.setLength(0);
+                } else {
+                    currentLine.append(c);
+                }
             }
+
+            int exitCode = process.waitFor();
         } catch (Exception e) {
             throw new RuntimeException("Failed to download chat: " + e.getMessage());
         }

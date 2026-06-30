@@ -20,4 +20,5 @@ public class Job {
     private String keywords;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Integer progressPercent;
 }
