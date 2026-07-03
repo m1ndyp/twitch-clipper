@@ -40,7 +40,7 @@ public class ChatService {
                     .mapToInt(Integer::intValue)
                     .average()
                     .orElse(0);
-            double threshold = average * (1 + sensitivity * 0.3);
+            double threshold = average * (sensitivity * 0.3);
 
             List<Spike> spikes = new ArrayList<>();
 

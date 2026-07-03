@@ -22,7 +22,7 @@ public class ClipDownloadService {
 
             int startSeconds = clip.getTimeStampSeconds();
             int endSeconds = startSeconds + clip.getDurationSeconds();
-            String section = "*" + startSeconds + "*" + endSeconds;
+            String section = "*" + startSeconds + "-" + endSeconds;
 
             String filename = "clip_" + clip.getId() + ".mp4";
             String outputPath = CLIPS_DIR + filename;
@@ -60,10 +60,10 @@ public class ClipDownloadService {
             clip.setFileSizeBytes(outputFile.length());
             clip.setStatus("Ready");
             clipRepository.save(clip);
-        } catch (Exception e){
-            clip.setStatus("Failed");
-            clipRepository.save(clip);
-            throw new RuntimeException("Failed to generate clip");
-        }
+        }  catch (Exception e) {
+        clip.setStatus("FAILED");
+        clipRepository.save(clip);
+        throw new RuntimeException("Failed to generate clip: " + e.getMessage());
+    }
     }
 }
