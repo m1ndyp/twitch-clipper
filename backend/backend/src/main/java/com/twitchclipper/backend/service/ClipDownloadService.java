@@ -19,8 +19,7 @@ public class ClipDownloadService {
     public void generateClip(Clip clip, String vodUrl) {
         try {
             new File(CLIPS_DIR).mkdirs();
-
-            int startSeconds = clip.getTimeStampSeconds();
+            int startSeconds = Math.max(0, clip.getTimeStampSeconds() - 10);
             int endSeconds = startSeconds + clip.getDurationSeconds();
             String section = "*" + startSeconds + "-" + endSeconds;
 
