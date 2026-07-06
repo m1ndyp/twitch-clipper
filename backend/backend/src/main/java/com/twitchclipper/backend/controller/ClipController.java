@@ -36,4 +36,22 @@ public class ClipController {
                 .body(resource);
 
     }
+
+    @GetMapping("/{id}/stream")
+    public ResponseEntity<Resource> streamClip(@PathVariable Long id)
+    {
+        Clip clip = clipRepository.findById(id).orElseThrow(() -> new RuntimeException("Clip is not found. Id: " + id));
+
+        File file = new File(clip.getFilePath());
+        if(!file.exists())
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+
+        Resource resource = new FileSystemResource(file);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("video/mp4"))
+                .body(resource);
+
+    }
+
 }
