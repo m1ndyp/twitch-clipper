@@ -59,14 +59,20 @@ public class JobService {
             job.setStatus("Downloading");
             job.setUpdatedAt(LocalDateTime.now());
             jobRepository.save(job);
+
             downloadChat(vodId, chatFilePath, jobId);
             runAnalysis(jobId, chatFilePath, sensitivity, keywords);
         } catch (Exception e) {
+            System.err.println("JOB FAILED: " + e.getMessage());
+            e.printStackTrace();
+
             Job job = getJob(jobId);
-            job.setStatus("Failed");
+            job.setStatus("FAILED");
             job.setUpdatedAt(LocalDateTime.now());
+            jobRepository.save(job);
         }
     }
+
     private void downloadChat(String vodId, String outputPath, Long jobId) {
         try {
 

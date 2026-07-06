@@ -226,42 +226,62 @@ function App() {
         </Paper>
       )}
 
-      {clips.length > 0 && (
-        <Paper sx={{ p: 3, mb: 3 }}>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            {clips.length} Clips Ready
-          </Typography>
-          <Divider sx={{ mb: 2 }} />
-          {clips.map(clip => (
-            <Box
-              key={clip.id}
-              sx={{ display: "flex", justifyContent: "space-between",
-                    alignItems: "center", mb: 1 }}
+{clips.length > 0 && (
+  <Paper sx={{ p: 3, mb: 3 }}>
+    <Typography variant="h6" sx={{ mb: 2 }}>
+      {clips.length} Clips Ready
+    </Typography>
+    <Divider sx={{ mb: 2 }} />
+    
+    {clips.map(clip => (
+      <Box key={clip.id} sx={{ mb: 4 }}>
+        
+        {/* Header: Filename and Download Button */}
+        <Box
+          sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}
+        >
+          <Box>
+            <Typography variant="body1" fontWeight={600}>
+              {clip.fileName || `clip_${clip.id}.mp4`}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {clip.fileSizeBytes
+                ? `${(clip.fileSizeBytes / 1024 / 1024).toFixed(1)} MB`
+                : ""}
+              {" · "}Status: {clip.status}
+            </Typography>
+          </Box>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => downloadClip(clip)}
+            disabled={clip.status !== "Ready"}
+          >
+            Download Clip
+          </Button>
+        </Box>
+
+        {/* Video Player Preview */}
+        {clip.status === "Ready" && (
+          <Box sx={{ width: "100%", borderRadius: 2, overflow: "hidden", bgcolor: "black" }}>
+            <video
+              controls
+              preload="metadata"
+              style={{ width: "100%", maxHeight: "400px", display: "block" }}
+              src={`${API}/api/clips/${clip.id}/stream`}
             >
-              <Box>
-                <Typography variant="body2" fontWeight={500}>
-                  {clip.filename || `clip_${clip.id}.mp4`}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {clip.fileSizeBytes
-                    ? `${(clip.fileSizeBytes / 1024 / 1024).toFixed(1)} MB`
-                    : ""}
-                  {" · "}Status: {clip.status}
-                </Typography>
-              </Box>
-              <Button
-                variant="outlined"
-                size="small"
-                onClick={() => downloadClip(clip)}
-                disabled={clip.status !== "Ready"}
-              >
-                Download
-              </Button>
-            </Box>
-          ))}
-        </Paper>
-      )}
-    </Container>
+              Your browser does not support the video tag.
+            </video>
+          </Box>
+        )}
+        
+        <Divider sx={{ mt: 3 }} />
+      </Box>
+    ))}
+  </Paper>
+  
+)}
+</Container>
   )
 }
 
