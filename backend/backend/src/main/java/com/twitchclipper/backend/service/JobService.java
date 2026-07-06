@@ -78,6 +78,14 @@ public class JobService {
 
             Job job = getJob(jobId);
 
+            java.io.File chatFile = new java.io.File(outputPath);
+            if (chatFile.exists()) {
+                System.out.println("Chat file already exists at " + outputPath + ". Skipping download!");
+                job.setProgressPercent(100);
+                jobRepository.save(job);
+                return; 
+            }
+
             ProcessBuilder pb = new ProcessBuilder(
                     "TwitchDownloaderCLI",
                     "chatdownload",
