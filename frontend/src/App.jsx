@@ -1,4 +1,4 @@
-import { useState } from "react"
+import React, { useState, Fragment } from "react"
 import {
   Container, Typography, Box, TextField,
   Slider, Chip, Button, Paper, Divider,
@@ -16,6 +16,8 @@ function formatTime(seconds) {
   return `${h}h ${m}m ${s}s`
 }
 
+
+
 function App() {
   const [vodUrl, setVodUrl] = useState("")
   const [sensitivity, setSensitivity] = useState(7)
@@ -28,6 +30,7 @@ function App() {
   const [generating, setGenerating] = useState(false)
   const [clips, setClips] = useState([])
   const [error, setError] = useState("")
+  const [activePreview, setActivePreview] = useState(null)
 
   const addKeyword = (e) => {
     if (e.key === "Enter" && keywordInput.trim()) {
@@ -184,30 +187,57 @@ function App() {
                 <TableCell>Peak msg/min</TableCell>
                 <TableCell>Keywords</TableCell>
                 <TableCell>Duration (sec)</TableCell>
+                <TableCell>Preview</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {spikes.map(spike => (
-                <TableRow key={spike.id}>
-                  <TableCell>
-                    {formatTime(spike.timeTampSeconds || spike.timestampSeconds)}
-                  </TableCell>
-                  <TableCell>{spike.peakMessagePerMinute}</TableCell>
-                  <TableCell>{spike.keywordsFound}</TableCell>
-                  <TableCell>
-                    <TextField
-                      type="number"
-                      size="small"
-                      value={durations[spike.id] || 60}
-                      onChange={e => setDurations({
-                        ...durations,
-                        [spike.id]: parseInt(e.target.value)
-                      })}
-                      inputProps={{ min: 10, max: 300 }}
-                      sx={{ width: 80 }}
-                    />
-                  </TableCell>
-                </TableRow>
+                <Fragment key={spike.id}>
+                  <TableRow>
+                    <TableCell>
+                      {formatTime(spike.timeTampSeconds || spike.timestampSeconds)}
+                    </TableCell>
+                    <TableCell>{spike.peakMessagePerMinute}</TableCell>
+                    <TableCell>{spike.keywordsFound}</TableCell>
+                    <TableCell>
+                      <TextField
+                        type="number"
+                        size="small"
+                        value={durations[spike.id] || 60}
+                        onChange={e => setDurations({
+                          ...durations,
+                          [spike.id]: parseInt(e.target.value)
+                        })}
+                        inputProps={{ min: 10, max: 300 }}
+                        sx={{ width: 80 }}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        onClick={() => setActivePreview(activePreview === spike.id ? null : spike.id)}
+                      >
+                        {activePreview === spike.id ? "Close" : "Watch"}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+
+                  {/* The Dropdown Video Player Row */}
+                  {activePreview === spike.id && (
+                    <TableRow>
+                      <TableCell colSpan={5} sx={{ p: 0, bgcolor: "black" }}>
+                        <iframe
+                          src={`https://player.twitch.tv/?video=${job.job?.vodId || job.vodId}&time=${formatTwitchTime(spike.timeTampSeconds || spike.timestampSeconds)}&parent=localhost`}
+                          height="400"
+                          width="100%"
+                          allowFullScreen
+                          style={{ border: "none", display: "block" }}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </Fragment>
               ))}
             </TableBody>
           </Table>

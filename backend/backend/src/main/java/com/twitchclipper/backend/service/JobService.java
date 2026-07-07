@@ -83,7 +83,7 @@ public class JobService {
                 System.out.println("Chat file already exists at " + outputPath + ". Skipping download!");
                 job.setProgressPercent(100);
                 jobRepository.save(job);
-                return; 
+                return;
             }
 
             ProcessBuilder pb = new ProcessBuilder(
