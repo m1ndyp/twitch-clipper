@@ -61,6 +61,12 @@ public class JobService {
             jobRepository.save(job);
 
             downloadChat(vodId, chatFilePath, jobId);
+
+            String audioFilePath = chatFilePath.replace(".json", "mp3");
+            String vodUrl = "https://www.twitch.tv/videos" + vodId;
+
+            downloadAudio(audioFilePath, vodUrl);
+            
             runAnalysis(jobId, chatFilePath, sensitivity, keywords);
         } catch (Exception e) {
             System.err.println("JOB FAILED: " + e.getMessage());
@@ -132,5 +138,27 @@ public class JobService {
         }
     }
 
+    private void downloadAudio(String vodUrl, String outputPath) {
+        try {
+            System.out.println("[Java] Launching yt-dlp to extract lightweight audio track");
+            ProcessBuilder pb = new ProcessBuilder(
+                    "yt-dlp",
+                    "-x",
+                    "--audio-forfmat", "mp3",
+                    "-o", outputPath,
+                    vodUrl
+            );
+            pb.redirectErrorStream(true);
+            Process process = pb.start();
 
+            int exitCode = process.waitFor();
+            System.out.println("[yt-dlp Audio extraction completed with exit code: " + exitCode);
+            if(exitCode != 0) {
+                throw new RuntimeException("yt-dlp exited with code" + exitCode);
+            }
+
+        } catch(Exception e) {
+            throw new RuntimeException("Failed to download audio: ");
+        }
+    }
 }
