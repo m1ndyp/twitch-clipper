@@ -36,14 +36,14 @@ public class JobService {
         return jobRepository.findById(jobId).orElseThrow(() -> new RuntimeException("Job not found: " + jobId));
     }
 
-    public List<Spike> runAnalysis(Long jobId, String chatFilePath, Integer sensitivity, List<String> keywords){
+    public List<Spike> runAnalysis(Long jobId, String chatFilePath, String audioFilePath, Integer sensitivity, List<String> keywords){
         Job job = getJob(jobId);
 
         job.setStatus("Analysing");
         job.setUpdatedAt(LocalDateTime.now());
         jobRepository.save(job);
 
-        List<Spike> spikes = chatService.analyseChat(jobId, chatFilePath, sensitivity, keywords);
+        List<Spike> spikes = chatService.analyseChat(jobId, chatFilePath, audioFilePath, sensitivity, keywords);
 
         job.setStatus("Ready");
         job.setUpdatedAt(LocalDateTime.now());
@@ -66,7 +66,7 @@ public class JobService {
             String vodUrl = "https://www.twitch.tv/videos" + vodId;
 
             downloadAudio(audioFilePath, vodUrl);
-            
+
             runAnalysis(jobId, chatFilePath, sensitivity, keywords);
         } catch (Exception e) {
             System.err.println("JOB FAILED: " + e.getMessage());

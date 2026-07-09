@@ -8,6 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.*;
 
@@ -17,60 +21,42 @@ public class ChatService {
     private SpikeRepository spikeRepository;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpClient httpClient = HttpClient.newHttpClient();
 
-    public List<Spike> analyseChat(Long jobId, String chatFilePath, int sensitivity, List<String> keywords) {
+    private final String PYTHON_AI_URL = "http://localhost:8000/api/analyse";
+    public List<Spike> analyseChat(Long jobId, String chatFilePath, String audioFilePath, int sensitivity, List<String> keywords) {
         try {
-            JsonNode root = objectMapper.readTree(new File(chatFilePath));
-            JsonNode comments = root.get("comments");
+            System.out.println("[Java] Sending media parameters over to Python AI Service ");
 
-            Map<Integer, Integer> bucketCounts = new TreeMap<>();
-            Map<Integer, List<String>> bucketMessages = new TreeMap<>();
+            Map<String, Object> requestPayload = new HashMap<>();
+            requestPayload.put("jobId", jobId);
+            requestPayload.put("chatFilePath", chatFilePath);
+            requestPayload.put("audioFilePath", audioFilePath);
+            requestPayload.put("sensitivity", sensitivity);
+            requestPayload.put("keywords", keywords);
 
-            for (JsonNode comment : comments)
-            {
-                int offsetSeconds = comment.get("content_offset_seconds").asInt();
-                String messageBody = comment.get("message").get("body").asText();
-                int bucket = offsetSeconds / 60;
+            String requestBodyJson = objectMapper.writeValueAsString(requestPayload);
 
-                bucketCounts.merge(bucket, 1, Integer::sum);
-                bucketMessages.computeIfAbsent(bucket, k -> new ArrayList<>()).add(messageBody.toLowerCase());
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(PYTHON_AI_URL))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(requestBodyJson))
+                    .build();
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if(response.statusCode() != 200) {
+                throw new RuntimeException("Python AI Service responded with status code: " + response.statusCode());
             }
 
-            double average = bucketCounts.values().stream()
-                    .mapToInt(Integer::intValue)
-                    .average()
-                    .orElse(0);
-            double threshold = average * (sensitivity * 0.3);
+            List<Spike> spikes = objectMapper.readValue(
+                    response.body(),
+                    objectMapper.getTypeFactory().constructCollectionType(List.class, Spike.class)
+            );
 
-            List<Spike> spikes = new ArrayList<>();
-
-            for(Map.Entry<Integer, Integer> entry : bucketCounts.entrySet())
-            {
-                int bucket = entry.getKey();
-                int count = entry.getValue();
-                if(count >= threshold) {
-                    List<String> messages = bucketMessages.get(bucket);
-                    List<String> foundKeywords = new ArrayList<>();
-
-                    for(String keyword : keywords) {
-                        String keyWord = keyword.toLowerCase();
-                        long hits = messages.stream()
-                                .filter(m -> m.contains(keyWord))
-                                .count();
-                        if(hits == 0) foundKeywords.add(keyWord);
-                    }
-                    Spike spike = new Spike();
-                    spike.setJobId(jobId);
-                    spike.setTimeTampSeconds(bucket * 60);
-                    spike.setPeakMessagePerMinute(count);
-                    spike.setKeywordsFound(String.join(",", foundKeywords));
-                    spike.setDurationSeconds(60);
-                    spike.setSelected(true);
-
-                    spikeRepository.save(spike);
-                    spikes.add(spike);
-                }
+            for (Spike spike : spikes) {
+                spikeRepository.save(spike);
             }
+            System.out.println("[Java] Successfully imported " + spikes.size() + " spikes from Python brain.");
             return spikes;
         } catch (Exception e)
         {
