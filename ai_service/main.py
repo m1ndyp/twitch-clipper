@@ -4,9 +4,9 @@ from typing import List
 import os
 import json
 
-app = FastAPI(title="Twitch Clipper AI Service")
+app = FastAPI(title="Twitch Clipper AI Service")\
 
-class AnalysisRequest(BaseModel)
+class AnalysisRequest(BaseModel):
     jobId: int
     chatFilePath: str
     audioFilePath: str
@@ -14,7 +14,7 @@ class AnalysisRequest(BaseModel)
     keywords: List[str]
 
 @app.get("/")
-def home()
+def home():
     return {"status": "AI Microservice is running"}
 
 @app.post("/api/analyse")

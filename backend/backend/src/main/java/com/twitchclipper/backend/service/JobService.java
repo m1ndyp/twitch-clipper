@@ -67,7 +67,7 @@ public class JobService {
 
             downloadAudio(audioFilePath, vodUrl);
 
-            runAnalysis(jobId, chatFilePath, sensitivity, keywords);
+            runAnalysis(jobId, chatFilePath, audioFilePath, sensitivity, keywords);
         } catch (Exception e) {
             System.err.println("JOB FAILED: " + e.getMessage());
             e.printStackTrace();
