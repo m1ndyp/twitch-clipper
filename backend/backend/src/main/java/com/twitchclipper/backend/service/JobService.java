@@ -62,10 +62,10 @@ public class JobService {
 
             downloadChat(vodId, chatFilePath, jobId);
 
-            String audioFilePath = chatFilePath.replace(".json", "mp3");
-            String vodUrl = "https://www.twitch.tv/videos" + vodId;
+            String audioFilePath = chatFilePath.replace(".json", ".mp3");
+            String vodUrl = "https://www.twitch.tv/videos/" + vodId;
 
-            downloadAudio(audioFilePath, vodUrl);
+            downloadAudio(vodUrl, audioFilePath);
 
             runAnalysis(jobId, chatFilePath, audioFilePath, sensitivity, keywords);
         } catch (Exception e) {
@@ -144,12 +144,19 @@ public class JobService {
             ProcessBuilder pb = new ProcessBuilder(
                     "yt-dlp",
                     "-x",
-                    "--audio-forfmat", "mp3",
+                    "--audio-format", "mp3",
                     "-o", outputPath,
                     vodUrl
             );
             pb.redirectErrorStream(true);
             Process process = pb.start();
+
+            try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(process.getInputStream()))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    System.out.println("[yt-dlp] " + line);
+                }
+            }
 
             int exitCode = process.waitFor();
             System.out.println("[yt-dlp Audio extraction completed with exit code: " + exitCode);
@@ -158,7 +165,7 @@ public class JobService {
             }
 
         } catch(Exception e) {
-            throw new RuntimeException("Failed to download audio: ");
+            throw new RuntimeException("Failed to download audio: " + e.getMessage());
         }
     }
 }
