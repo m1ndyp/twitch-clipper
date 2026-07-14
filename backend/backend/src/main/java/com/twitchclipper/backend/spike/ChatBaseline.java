@@ -46,7 +46,7 @@ public class ChatBaseline {
         double capsRatio = computeCapsRatio(allMessages);
         return new ChatBaseline(uniqueRatio, capsRatio);
     }
-    
+
     public double getAvgUniqueChatterRatio() { return avgUniqueChatterRatio; }
     public double getAvgCapsRatio() { return avgCapsRatio; }
 }
