@@ -1,4 +1,7 @@
-package com.twitchclipper.backend.spike;
+package com.twitchclipper.backend.spike.signals;
+
+import com.twitchclipper.backend.spike.ChatBaseline;
+import com.twitchclipper.backend.spike.ChatMessage;
 
 import java.util.List;
 

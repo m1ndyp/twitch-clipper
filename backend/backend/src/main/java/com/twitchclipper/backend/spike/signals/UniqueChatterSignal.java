@@ -1,10 +1,13 @@
-package com.twitchclipper.backend.spike;
+package com.twitchclipper.backend.spike.signals;
+
+import com.twitchclipper.backend.spike.ChatBaseline;
+import com.twitchclipper.backend.spike.ChatMessage;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class UniqueChatterSignal implements SpikeSignal{
+public class UniqueChatterSignal implements SpikeSignal {
     @Override
     public double score(List<ChatMessage> windowMessages, ChatBaseline baseline) {
         if(windowMessages.isEmpty()) return 0;

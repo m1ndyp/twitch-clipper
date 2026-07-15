@@ -1,8 +1,11 @@
-package com.twitchclipper.backend.spike;
+package com.twitchclipper.backend.spike.signals;
+
+import com.twitchclipper.backend.spike.ChatBaseline;
+import com.twitchclipper.backend.spike.ChatMessage;
 
 import java.util.*;
 
-public class DuplicateMessageSignal implements SpikeSignal{
+public class DuplicateMessageSignal implements SpikeSignal {
     @Override
     public double score(List<ChatMessage> windowMessages, ChatBaseline baseline) {
         if(windowMessages.isEmpty()) return 0;
