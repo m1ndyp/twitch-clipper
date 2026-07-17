@@ -42,9 +42,10 @@ public class SpikeAnalyzer {
                     new DuplicateMessageSignal(),
                     new CapsRatioSignal()
             ));
-            SpikeRatingCalculator.RatingResult result = calculator.rate(windowMessages, baseline);\
+            SpikeRatingCalculator.RatingResult result = calculator.rate(windowMessages, baseline);
 
             results.add(new ScoredSpike(candidate.getTimesTampSeconds(), result.rating, result.signalBreakdown));
         }
+        return results;
     }
 }
