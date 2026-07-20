@@ -18,4 +18,5 @@ public class Spike {
     private String keywordsFound;
     private Integer durationSeconds;
     private Boolean selected;
+    private Double rating;
 }
