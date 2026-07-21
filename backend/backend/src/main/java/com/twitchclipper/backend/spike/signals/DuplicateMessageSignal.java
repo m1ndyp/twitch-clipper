@@ -42,7 +42,7 @@ public class DuplicateMessageSignal implements SpikeSignal {
 
     @Override
     public double getNormalizationCeiling() {
-        return 0.6;
+        return 0.9;
     }
 
     @Override

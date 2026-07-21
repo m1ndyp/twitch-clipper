@@ -22,7 +22,7 @@ public class MessageRateSignal implements SpikeSignal {
 
     @Override
     public double getNormalizationCeiling() {
-        return 6.0;
+        return 9.0;
     }
 
     @Override
