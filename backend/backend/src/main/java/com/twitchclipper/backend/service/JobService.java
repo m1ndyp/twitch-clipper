@@ -26,9 +26,6 @@ public class JobService {
     private JobRepository jobRepository;
 
     @Autowired
-    private ChatService chatService;
-
-    @Autowired
     private SpikeRepository spikeRepository;
 
     public Job createJob(String vodUrl, String vodId, Integer sensitivity, List<String> keywords){
