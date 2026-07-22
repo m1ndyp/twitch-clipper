@@ -3,6 +3,7 @@ package com.twitchclipper.backend.service;
 import com.twitchclipper.backend.model.Clip;
 import com.twitchclipper.backend.repository.ClipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -14,17 +15,18 @@ public class ClipDownloadService {
     @Autowired
     private ClipRepository clipRepository;
 
-    private static final String CLIPS_DIR = "C:/Users/Egor/Desktop/clips/";
-
+    @Value("${app.storage.root-dir}")
+    private String rootDir;
     public void generateClip(Clip clip, String vodUrl) {
         try {
-            new File(CLIPS_DIR).mkdirs();
+            String clipsDir = rootDir + "/clips/";
+            new File(clipsDir).mkdirs();
             int startSeconds = Math.max(0, clip.getTimeStampSeconds() - 10);
             int endSeconds = startSeconds + clip.getDurationSeconds();
             String section = "*" + startSeconds + "-" + endSeconds;
 
             String filename = "clip_" + clip.getId() + ".mp4";
-            String outputPath = CLIPS_DIR + filename;
+            String outputPath = clipsDir + filename;
 
             ProcessBuilder pb = new ProcessBuilder(
                     "yt-dlp",
