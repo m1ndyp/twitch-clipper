@@ -17,8 +17,15 @@ public class ScoredSpike {
     public double getRating() { return rating; }
     public Map<String, Double> getSignalBreakdown() { return signalBreakdown; }
 
+    public String getFormattedTimestamp() {
+        int hours = timestampSeconds / 3600;
+        int minutes = (timestampSeconds % 3600) / 60;
+        int seconds = timestampSeconds % 60;
+        return String.format("%dh%dm%ds", hours, minutes, seconds);
+    }
+
     @Override
     public String toString() {
-        return String.format("t=%ds | rating=%.2f | %s", timestampSeconds, rating, signalBreakdown);
+        return String.format("t=%s | rating=%.2f | %s", getFormattedTimestamp(), rating, signalBreakdown);
     }
 }
