@@ -17,6 +17,7 @@ public class ClipDownloadService {
 
     @Value("${app.storage.root-dir}")
     private String rootDir;
+
     public void generateClip(Clip clip, String vodUrl) {
         try {
             String clipsDir = rootDir + "/clips/";

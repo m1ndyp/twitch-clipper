@@ -10,6 +10,7 @@ import com.twitchclipper.backend.repository.SpikeRepository;
 import com.twitchclipper.backend.service.ClipDownloadService;
 import com.twitchclipper.backend.service.JobService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -33,6 +34,9 @@ public class JobController {
     @Autowired
     private SpikeRepository spikeRepository;
 
+    @Value("${app.storage.root-dir}")
+    private String rootDir;
+
     @GetMapping("/{id}")
     public Map<String, Object> getJob(@PathVariable Long id) {
         Job job = jobService.getJob(id);
@@ -54,7 +58,7 @@ public class JobController {
                 request.getSensitivity(),
                 request.getKeywords());
 
-        String chatFilePath = "C:/Users/Egor/Desktop/" + vodId + "_chat.json";
+        String chatFilePath = rootDir + "/" + vodId + "_chat.json";
 
         jobService.processJobAsync(
                 job.getId(), vodId, chatFilePath,
