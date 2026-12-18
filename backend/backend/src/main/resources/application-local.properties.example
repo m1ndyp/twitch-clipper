@@ -1,0 +1,2 @@
+spring.datasource.password=your-db-password
+twitch.client-secret=your-twitch-client-secret
